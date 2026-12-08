@@ -1,0 +1,11 @@
+# Godot 4+
+.godot/
+
+# Builds exportadas
+/build/
+*.exe
+*.pck
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
