@@ -41,7 +41,7 @@ func _physics_process(_delta: float) -> void:
 	# transição de estado
 	var novo_estado := Estado.ANDANDO if direction != Vector2.ZERO else Estado.PARADO
 
-	# direção: só muda enquanto há movimento
+	# direção só muda enquanto há movimento
 	var nova_direcao := direcao_olhando
 	if direction != Vector2.ZERO:
 		if absf(direction.x) >= absf(direction.y):
@@ -55,7 +55,7 @@ func _physics_process(_delta: float) -> void:
 	if mudou_estado or mudou_direcao:
 		estado = novo_estado
 		direcao_olhando = nova_direcao
-		# se só virou de direção andando, mantém o ponto do ciclo de passos
+		
 		_tocar_animacao(mudou_direcao and not mudou_estado and estado == Estado.ANDANDO)
 
 
@@ -68,7 +68,7 @@ func _tocar_animacao(manter_progresso: bool) -> void:
 	var nome: String = NOME_ESTADO[estado] + "_" + dir
 
 	if not frames.has_animation(nome):
-		# sem animação de parado: congela no 1º quadro do andando da mesma direção
+
 		var alternativa := "andando_" + dir
 		if estado == Estado.PARADO and frames.has_animation(alternativa):
 			sprite.animation = alternativa
