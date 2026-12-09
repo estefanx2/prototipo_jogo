@@ -75,7 +75,7 @@ func _physics_process(delta: float) -> void:
 	global_position = global_position.clamp(
 		Vector2(margem, margem), tela - Vector2(margem, margem))
 		
-	_atualizar_direcao(p)      # escolhe para onde o sprite olha
+	_atualizar_direcao(p)      # para onde o sprite olha
 
 
 
@@ -134,7 +134,7 @@ func _mudar_estado(novo: Estado) -> void:
 	if novo == estado:
 		return
 	estado = novo
-	_rota = PackedVector2Array()  # a rota do estado anterior não vale mais
+	_rota = PackedVector2Array()  
 	_entrar_estado(novo)
 
 
@@ -154,21 +154,21 @@ func _executar_estado(delta: float, _p: Dictionary) -> void:
 		Estado.PATRULHAR:
 			forca = _forca_patrulha()
 		Estado.PERSEGUIR:
-			forca = pursuit(_player)  # tem linha de visão: reta basta
+			forca = pursuit(_player)  
 		Estado.ATACAR:
-			forca = -velocity  # quer velocidade zero: freia
+			forca = -velocity  
 		Estado.PROCURAR:
 			forca = _forca_rota(_ultima_pos_vista)
 			var fim := _ultima_pos_vista
 			if not _rota.is_empty():
 				fim = _rota[_rota.size() - 1]
-			# conta o tempo ao chegar, ou se não existe rota (destino isolado)
+
 			if _rota.is_empty() or global_position.distance_to(fim) < 12.0:
 				_timer_procura -= delta
 
 	forca += separacao() * peso_separacao
 
-	# integração: a força muda a velocidade aos poucos
+	
 	var aceleracao := forca.limit_length(forca_max)
 	velocity = (velocity + aceleracao * delta).limit_length(speed)
 
@@ -191,15 +191,15 @@ func _atualizar_direcao(p: Dictionary) -> void:
 	if estado == Estado.ATACAR:
 		olhar = p["pos_jogador"] - global_position  # parado: encara o jogador
 	elif velocity.length() > 10.0:
-		olhar = velocity  # em movimento: olha para onde anda
+		olhar = velocity  
 
 	if olhar.is_zero_approx():
-		return  # sem motivo para virar: mantém a direção
+		return  
 
 	var nova := _direcao_de(olhar)
 	if nova != direcao_olhando:
 		direcao_olhando = nova
-		_tocar_animacao(true)  # só virou: mantém o ponto do ciclo de passos
+		_tocar_animacao(true)  
 
 
 func _direcao_de(vetor: Vector2) -> Direcao:
@@ -225,7 +225,7 @@ func _tocar_animacao(manter_progresso: bool) -> void:
 
 	var nome: String = NOME_ESTADO[estado] + "_" + NOME_DIRECAO[direcao_olhando]
 	if not frames.has_animation(nome):
-		return  # ainda não desenhada: mantém a que estava tocando
+		return  
 
 	var quadro := sprite.frame
 	var progresso := sprite.frame_progress
@@ -250,11 +250,10 @@ func _forca_rota(destino: Vector2) -> Vector2:
 		if _rota.is_empty():
 			_proxima_consulta_ms = Time.get_ticks_msec() + 500
 
-	# sem rota: vai em linha reta
+	
 	if _rota.is_empty():
 		return seek(destino)
 
-	# avança para o próximo ponto ao chegar perto do atual
 	while _rota_i < _rota.size() - 1 \
 			and global_position.distance_to(_rota[_rota_i]) < 16.0:
 		_rota_i += 1
